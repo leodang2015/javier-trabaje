@@ -2,7 +2,7 @@
   <q-card flat bordered class="main-table-card bg-white rounded-borders overflow-hidden">
     <!-- Toolbar Superior: Filtro y Leyenda -->
     <q-card-section class="table-toolbar row items-center justify-between q-col-gutter-sm bg-slate-50 border-b">
-      <div v-if="esOrganizador || esEntrenador" class="row items-center q-gutter-sm">
+      <div class="row items-center q-gutter-sm">
         <q-input
           :model-value="modelValue"
           dense
@@ -20,17 +20,13 @@
         <span v-if="modelValue" class="text-caption text-grey-6 font-mono">
           {{ filas.length }} resultado(s)
         </span>
-        <q-badge v-if="esEntrenador && miClubEnTabla" color="emerald-9" text-color="white" class="font-11">
+        <q-badge
+          v-if="(esEntrenador || esJugador) && miClubEnTabla"
+          :color="esEntrenador ? 'positive' : 'indigo-8'"
+          text-color="white"
+          class="font-11 text-weight-bold"
+        >
           Tu Club: {{ miClubEnTabla.nombre }} (Puesto #{{ miClubEnTabla.pos }})
-        </q-badge>
-      </div>
-      <div v-else class="row items-center q-gutter-xs">
-        <q-icon :name="matLock" size="18px" color="indigo-8" class="q-mr-xs" />
-        <span class="text-subtitle2 text-weight-bold text-slate-800">
-          Información de tu Club: {{ miClubEnTabla?.nombre || miEquipoNombre || 'Tu Equipo' }}
-        </span>
-        <q-badge color="indigo-8" text-color="white" class="text-weight-bolder font-11 q-ml-xs shadow-1">
-          Puesto Oficial: {{ miClubEnTabla?.pos ? ('#' + miClubEnTabla.pos) : '—' }}
         </q-badge>
       </div>
 
@@ -71,9 +67,13 @@
         <tbody>
           <tr
             v-for="e in filas"
-            :key="e.id"
+            :key="e.id || e._id || e.nombre"
             class="table-row"
-            :class="{ 'leader-row': e.pos === 1, 'playoff-zone': e.pos > 1 && e.pos <= 4 }"
+            :class="{
+              'leader-row': e.pos === 1,
+              'playoff-zone': e.pos > 1 && e.pos <= 4,
+              'my-club-row': e.esMiClub
+            }"
           >
             <!-- Posición -->
             <td class="text-center font-mono td-pos">
@@ -86,6 +86,14 @@
               <div class="row items-center no-wrap">
                 <span class="club-color-dot q-mr-sm" :style="{ background: e.color }" />
                 <span class="text-weight-bold text-dark ellipsis">{{ e.nombre }}</span>
+                <q-badge
+                  v-if="e.esMiClub"
+                  :color="esEntrenador ? 'positive' : 'indigo-8'"
+                  text-color="white"
+                  class="q-ml-xs font-10 text-weight-bold"
+                >
+                  Tu Club
+                </q-badge>
                 <span v-if="e.barriada" class="text-caption text-grey-6 q-ml-sm hidden sm:inline">
                   ({{ e.barriada }})
                 </span>
@@ -155,7 +163,7 @@
     <q-card-section class="table-footer row items-center justify-between text-caption text-grey-7 bg-slate-50 border-t">
       <div class="row items-center q-gutter-xs">
         <span class="zone-marker bg-primary" />
-        <span v-if="esOrganizador">Zona de clasificación a fase final (puestos 1 a 4)</span>
+        <span v-if="esOrganizador || !miClubEnTabla">Zona de clasificación a fase final (puestos 1 a 4)</span>
         <span v-else>Tu club ocupa el puesto {{ miClubEnTabla?.pos ? `${miClubEnTabla.pos}°` : '—' }} en la competencia oficial</span>
       </div>
       <div class="font-mono text-grey-8">
@@ -166,7 +174,7 @@
 </template>
 
 <script setup>
-import { matSearch, matLock, matSports } from '@quasar/extras/material-icons'
+import { matSearch, matSports } from '@quasar/extras/material-icons'
 
 defineProps({
   modelValue: {
@@ -186,6 +194,10 @@ defineProps({
     default: false
   },
   esEntrenador: {
+    type: Boolean,
+    default: false
+  },
+  esJugador: {
     type: Boolean,
     default: false
   },
@@ -270,6 +282,12 @@ defineEmits(['update:modelValue'])
 .playoff-zone {
   border-left: 3px solid #059669;
 }
+.my-club-row {
+  background-color: #eef2ff;
+}
+.my-club-row:hover {
+  background-color: #e0e7ff;
+}
 .club-color-dot {
   width: 12px;
   height: 12px;
@@ -320,5 +338,16 @@ defineEmits(['update:modelValue'])
 }
 .bg-slate-50 {
   background-color: #f8fafc;
+}
+.bg-slate-100 {
+  background-color: #f1f5f9;
+}
+.font-11 {
+  font-size: 11px;
+}
+.td-pos,
+.td-stat,
+.td-pts {
+  font-variant-numeric: tabular-nums;
 }
 </style>

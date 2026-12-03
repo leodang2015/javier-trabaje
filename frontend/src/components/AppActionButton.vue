@@ -49,7 +49,7 @@ const props = defineProps({
 
 const colorByTone = {
   primary: 'primary',
-  dark: 'slate-800',
+  dark: 'blue-grey-9',
   neutral: 'grey-7',
   indigo: 'indigo-7',
   warning: 'amber-9'

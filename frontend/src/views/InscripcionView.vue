@@ -221,7 +221,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useTorneo, ROLES } from '../store/torneo.js'
+import { useTorneo } from '../store/torneo.js'
 import AppActionButton from '../components/AppActionButton.vue'
 import JugadorDialog from '../components/JugadorDialog.vue'
 import {
